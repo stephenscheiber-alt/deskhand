@@ -3,7 +3,7 @@
 Deskhand's ChatGPT version is a custom MCP plugin, the way the "Add custom MCP server" page in ChatGPT Plugins describes it (current OpenAI docs, checked 2026-12-29). This is the version that already works. It is private to the account that creates it.
 
 ## Steps
-1. Install Deskhand (README.md) and run `npx deskhand-pc setup` once.
+1. Install Deskhand (README.md) and run `npx github:stephenscheiber-alt/deskhand setup` once.
 2. Get OpenAI's `tunnel-client` (Windows x64 full ZIP) from its official release page and unzip it to `~/.deskhand/.tools/tunnel-client/`. Create your tunnel profile with `tunnel-client init` (profile `private-commander`, profile dir `~/.deskhand/.tunnel-profile`).
 3. Connect: `pwsh <package folder>\\tunnel\\Connect-Private-Commander.ps1`. It asks for your runtime key once and saves it encrypted for this Windows account. Optional start at sign-in: `tunnel\\Start-At-Signin.ps1 -PlanOnly`, then without `-PlanOnly`.
 4. Create the plugin in ChatGPT with the values below.

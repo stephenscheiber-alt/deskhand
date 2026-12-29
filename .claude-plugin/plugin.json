@@ -22,7 +22,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "deskhand-pc@latest"
+        "github:stephenscheiber-alt/deskhand"
       ]
     }
   },

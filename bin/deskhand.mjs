@@ -10,7 +10,7 @@ const ps = (f, args = []) => spawnSync('pwsh', ['-NoProfile', '-File', path.join
 if (!cmd || cmd === 'serve') await import('../lib/private-commander.mjs');
 else if (cmd === 'setup') {
   await ensureHome();
-  console.log(`Deskhand is ready.\n  Data folder (the only folder it can change): ${path.join(home, 'CommanderFiles')}\n  Settings: ${path.join(home, 'private-policy.json')}\n\nClaude Code:  claude mcp add deskhand -- npx -y deskhand-pc@latest\nClaude Desktop / other MCP apps, add to the config:\n  "deskhand": { "command": "npx", "args": ["-y", "deskhand-pc@latest"] }\nChatGPT: see CHATGPT.md (your own private tunnel).`);
+  console.log(`Deskhand is ready.\n  Data folder (the only folder it can change): ${path.join(home, 'CommanderFiles')}\n  Settings: ${path.join(home, 'private-policy.json')}\n\nClaude Code:  claude mcp add deskhand -- npx -y github:stephenscheiber-alt/deskhand\nClaude Desktop / other MCP apps, add to the config:\n  "deskhand": { "command": "npx", "args": ["-y", "github:stephenscheiber-alt/deskhand"] }\nChatGPT: see CHATGPT.md (your own private tunnel).`);
 }
 else if (cmd === 'approve') process.exit(ps('deskhand_approve.ps1', rest));
 else if (cmd === 'roots') process.exit(ps('deskhand_roots.ps1', ['-AddReadOnly', ...rest]));

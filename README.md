@@ -30,29 +30,29 @@ Needs Windows 10/11 and Node.js 22.12 or newer.
 
 **Claude Code**
 ```
-claude mcp add deskhand -- npx -y deskhand-pc@latest
+claude mcp add deskhand -- npx -y github:stephenscheiber-alt/deskhand
 ```
 
 **Claude Desktop and other MCP apps:** add this to the app's MCP config.
 ```
-"deskhand": { "command": "npx", "args": ["-y", "deskhand-pc@latest"] }
+"deskhand": { "command": "npx", "args": ["-y", "github:stephenscheiber-alt/deskhand"] }
 ```
 
 **Claude plugin:** this repository is also a Claude Code plugin (`.claude-plugin/plugin.json`), with the `deskhand-overview` skill.
 
 **ChatGPT:** see CHATGPT.md. You create your own private plugin through your own Secure MCP Tunnel.
 
-**First run.** `npx deskhand-pc setup` creates `~/.deskhand` with your one allowed folder, `CommanderFiles`, and a settings file, `private-policy.json`. It never overwrites anything. Set `DESKHAND_HOME` to use another location.
+**First run.** `npx github:stephenscheiber-alt/deskhand setup` creates `~/.deskhand` with your one allowed folder, `CommanderFiles`, and a settings file, `private-policy.json`. It never overwrites anything. Set `DESKHAND_HOME` to use another location.
 
 **Check it.** Ask your AI: "List the files in CommanderFiles." Then ask it to create a new, uniquely named test file and read it back. Outside-folder access must be refused. Repository check: `npm test` (11 checks).
 
 **Owner tools** (run at the PC):
 | Command | What it does |
 |---|---|
-| `npx deskhand-pc approve` | approve or refuse a held risky command |
-| `npx deskhand-pc roots <folder>` | give read-only access to one more folder (secret areas are refused) |
-| `npx deskhand-pc health` | tunnel, engine and key-age check |
-| `npx deskhand-pc activity` | plain-words page of what Deskhand did |
+| `npx github:stephenscheiber-alt/deskhand approve` | approve or refuse a held risky command |
+| `npx github:stephenscheiber-alt/deskhand roots <folder>` | give read-only access to one more folder (secret areas are refused) |
+| `npx github:stephenscheiber-alt/deskhand health` | tunnel, engine and key-age check |
+| `npx github:stephenscheiber-alt/deskhand activity` | plain-words page of what Deskhand did |
 
 ## Connecting
 
