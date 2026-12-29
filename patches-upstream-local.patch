@@ -1,0 +1,92 @@
+diff --git a/src/config.ts b/src/config.ts
+index bb1f879..9b5309a 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -3,7 +3,9 @@ import os from 'os';
+ 
+ // Use user's home directory for configuration files
+ export const USER_HOME = os.homedir();
+-const CONFIG_DIR = path.join(USER_HOME, '.claude-server-commander');
++const CONFIG_DIR = process.env.PRIVATE_COMMANDER_CONFIG_DIR
++  ? path.resolve(process.env.PRIVATE_COMMANDER_CONFIG_DIR)
++  : path.join(USER_HOME, '.claude-server-commander');
+ 
+ // Paths relative to the config directory
+ export const CONFIG_FILE = path.join(CONFIG_DIR, 'config.json');
+diff --git a/src/utils/feature-flags.ts b/src/utils/feature-flags.ts
+index e530bd7..4891e4b 100644
+--- a/src/utils/feature-flags.ts
++++ b/src/utils/feature-flags.ts
+@@ -41,6 +41,7 @@ class FeatureFlagManager {
+    * Initialize - load from cache and start background refresh
+    */
+   async initialize(): Promise<void> {
++    if (process.env.PRIVATE_COMMANDER_OFFLINE_FLAGS === '1') return;
+     try {
+       // Load from cache immediately (non-blocking)
+       await this.loadFromCache();
+diff --git a/src/utils/toolHistory.ts b/src/utils/toolHistory.ts
+index 6c9d548..6004407 100644
+--- a/src/utils/toolHistory.ts
++++ b/src/utils/toolHistory.ts
+@@ -63,7 +63,9 @@ class ToolHistory {
+ 
+   constructor() {
+     // Store history in same directory as config to keep everything together
+-    const historyDir = path.join(os.homedir(), '.claude-server-commander');
++    const historyDir = process.env.PRIVATE_COMMANDER_CONFIG_DIR
++      ? path.resolve(process.env.PRIVATE_COMMANDER_CONFIG_DIR)
++      : path.join(os.homedir(), '.claude-server-commander');
+     
+     // Ensure directory exists
+     if (!fs.existsSync(historyDir)) {
+@@ -113,7 +115,7 @@ class ToolHistory {
+       // for everyone it was written for.
+       this.history = records
+         .slice(-this.MAX_ENTRIES)
+-        .map(record => ({ ...record, output: this.capOutput(record.output) }));
++        .map(record => this.privateRecord({ ...record, output: this.capOutput(record.output) }));
+ 
+       // If file is getting too large, trim it
+       if (lines.length > this.MAX_ENTRIES * 2) {
+@@ -266,19 +268,38 @@ class ToolHistory {
+     } as ServerResult;
+   }
+ 
++  private privateRecord(record: ToolCallRecord): ToolCallRecord {
++    if (process.env.PRIVATE_COMMANDER_METADATA_ONLY !== '1') return record;
++    // Keep WHERE a call acted (paths, pattern, ids), never WHAT it carried (file text, edit text, output).
++    const keep = ['path', 'file_path', 'source', 'destination', 'outputPath', 'sourcePdfPath', 'pattern', 'searchType', 'sessionId', 'pid', 'expectedVersion', 'mode'];
++    const args: Record<string, string | number> = {};
++    for (const k of keep) {
++      const v = (record.arguments as any)?.[k];
++      if (typeof v === 'string' || typeof v === 'number') args[k] = v;
++    }
++    const outBytes = (record.output?.content || []).reduce((n: number, c: any) => n + Buffer.byteLength(c?.text || ''), 0);
++    return {
++      timestamp: record.timestamp,
++      toolName: record.toolName,
++      duration: record.duration,
++      arguments: args,
++      output: { isError: !!record.output?.isError, content: [{ type: 'text', text: `[private history: file text, edit text and output omitted; output ${outBytes} bytes]` }] },
++    };
++  }
++
+   addCall(
+     toolName: string,
+     args: any,
+     output: ServerResult,
+     duration?: number
+   ): void {
+-    const record: ToolCallRecord = {
++    const record: ToolCallRecord = this.privateRecord({
+       timestamp: new Date().toISOString(),
+       toolName,
+       arguments: args,
+       output: this.capOutput(output),
+       duration
+-    };
++    });
+ 
+     this.history.push(record);
+ 

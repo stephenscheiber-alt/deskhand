@@ -1,0 +1,25 @@
+// Smoke test: starts Deskhand with a throw-away data folder and checks the promises in the README.
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+import fs from 'node:fs/promises'; import os from 'node:os'; import path from 'node:path'; import {fileURLToPath} from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const home = await fs.mkdtemp(path.join(os.tmpdir(), 'deskhand-test-')), outside = await fs.mkdtemp(path.join(os.tmpdir(), 'deskhand-outside-'));
+const c = new Client({name: 'smoke', version: '1'});
+await c.connect(new StdioClientTransport({command: process.execPath, args: [path.join(root, 'bin', 'deskhand.mjs')], env: {...process.env, DESKHAND_HOME: home}}));
+const call = async (name, args) => { try { const r = await c.callTool({name, arguments: args}); return {err: !!r.isError, text: (r.content || []).map(x => x.text).join('')}; } catch (e) { return {err: true, text: String(e.message || e)}; } };
+let fails = 0, n = 0; const ok = (name, cond) => { n++; console.log((cond ? 'PASS ' : 'FAIL ') + name); if (!cond) fails++; };
+const f = path.join(home, 'CommanderFiles', 'a.txt'), secret = 'SECRET-TEXT-12345';
+const tl = (await c.listTools()).tools.map(t => t.name); console.log(tl.length + ' tools'); ok('tools listed, process tools hidden while commands are off', tl.length >= 28 && !tl.includes('start_process') && tl.includes('private_undo_task'));
+let r = await call('write_file', {path: f, content: 'one\n' + secret + '\n', mode: 'rewrite'}); ok('write inside the allowed folder', !r.err);
+r = await call('read_file', {path: f}); ok('read it back', !r.err && r.text.includes(secret));
+r = await call('write_file', {path: path.join(outside, 'x.txt'), content: 'no', mode: 'rewrite'}); ok('write outside the allowed folder is refused', r.err);
+r = await call('private_hash', {paths: [f]}); ok('private_hash returns a SHA-256', !r.err && /[0-9a-f]{64}/.test(r.text));
+const v1 = JSON.parse((await call('private_file_version', {path: f})).text).version || JSON.parse((await call('private_file_version', {path: f})).text).fileVersion;
+r = await call('edit_block', {file_path: f, old_string: 'one', new_string: 'two', expectedVersion: v1}); ok('edit with the current version works', !r.err);
+r = await call('edit_block', {file_path: f, old_string: 'two', new_string: 'three', expectedVersion: v1}); ok('edit with a stale version is refused', r.err);
+r = await call('private_list_backups', {}); ok('a restore point was kept', !r.err && r.text.length > 20);
+r = await call('private_diff', {path: f}); ok('private_diff shows the change', !r.err && r.text.includes('two'));
+r = await call('start_process', {command: 'echo hi', timeout_ms: 5000}); ok('commands are refused while allowExecution is false', r.err);
+r = await call('get_recent_tool_calls', {maxResults: 50}); ok('call log never holds file text', !r.err && !r.text.includes(secret));
+await c.close(); await fs.rm(home, {recursive: true, force: true}); await fs.rm(outside, {recursive: true, force: true});
+console.log(fails ? `FAILED ${fails}/${n}` : `ALL PASS (${n}/${n})`); process.exit(fails ? 1 : 0);

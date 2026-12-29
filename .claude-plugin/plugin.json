@@ -1,0 +1,34 @@
+{
+  "name": "deskhand",
+  "displayName": "Deskhand",
+  "version": "1.0.0",
+  "description": "Private MCP server for file, search, document and optional command access on your own PC, limited to folders you choose, with restore points, undo, read-only folders, a command log and a hold on risky commands",
+  "license": "MIT",
+  "keywords": [
+    "filesystem",
+    "search",
+    "pdf",
+    "spreadsheet",
+    "restore-points",
+    "undo",
+    "audit-log",
+    "private",
+    "windows",
+    "deskhand"
+  ],
+  "skills": "./skills/",
+  "mcpServers": {
+    "deskhand": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "deskhand-pc@latest"
+      ]
+    }
+  },
+  "author": {
+    "name": "stephenscheiber-alt"
+  },
+  "homepage": "https://github.com/stephenscheiber-alt/deskhand",
+  "repository": "https://github.com/stephenscheiber-alt/deskhand"
+}

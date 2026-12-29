@@ -1,0 +1,16 @@
+{
+  "allowExecution": false,
+  "jobs": {
+    "deskhand-selfcheck": {
+      "description": "Deskhand self-check",
+      "file": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "deskhand_selfcheck.ps1"
+      ],
+      "timeoutSec": 180
+    }
+  },
+  "readOnlyFolders": []
+}
